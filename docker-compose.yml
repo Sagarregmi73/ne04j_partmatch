@@ -1,0 +1,72 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./uploads:/app/uploads
+      - ./.env:/app/.env
+    environment:
+      - DB_TYPE=${DB_TYPE:-neo4j}
+    depends_on:
+      - redis
+    networks:
+      - part-replacement-network
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    networks:
+      - part-replacement-network
+
+  # Optional: Local MongoDB for testing
+  mongodb:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=admin
+      - MONGO_INITDB_ROOT_PASSWORD=admin
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - part-replacement-network
+
+  # Optional: Local PostgreSQL for testing
+  postgres:
+    image: postgres:15-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=part_replacement
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - part-replacement-network
+
+  # Optional: Local MySQL for testing
+  mysql:
+    image: mysql:8
+    ports:
+      - "3306:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=mysql
+      - MYSQL_DATABASE=part_replacement
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - part-replacement-network
+
+volumes:
+  mongodb_data:
+  postgres_data:
+  mysql_data:
+
+networks:
+  part-replacement-network:
+    driver: bridge
